@@ -43,3 +43,16 @@ I need 2 things:
   
 ./devcontainer/docker-compose.dev.yml
 I need to only override app service
+
+https://toptechtips.github.io/2023-05-17-docker-compose-multiple-dev-containers/
+
+---------------
+Next step: 
+What is the architecture?
+Connection to mysql?
+User Controller?
+
+redhat.fabric8-analytics
+
+get maven from builder
+turned base image jre to default to use maven
