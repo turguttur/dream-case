@@ -78,3 +78,8 @@ Service
  |_ UserService
 
 
+for mapper, if i wont implement user mapper interface, i'll get:
+Cannot find implementation for com.dreamgames.backendengineeringcasestudy.mapper.UserMapper
+
+Test? - keep that in mind for later.
+

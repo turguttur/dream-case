@@ -21,5 +21,20 @@ public class UserMapperImp implements UserMapper {
         user.setCounty(userDto.getCountry());
         return user;
     }
+
+    @Override
+    public UserDto userToUserDto(User user) {
+        if(user == null) {
+            return null;
+        }
+
+        UserDto userDto = new UserDto();
+        userDto.setId(user.getId());
+        userDto.setUsername(user.getUsername());
+        userDto.setLevel(user.getLevel());
+        userDto.setCoins(user.getCoins());
+        userDto.setCountry(user.getCounty());
+        return userDto;
+    }
     
 }

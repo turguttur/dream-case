@@ -10,4 +10,5 @@ import com.dreamgames.backendengineeringcasestudy.models.User;
 public interface UserMapper {
     UserMapper INSTANCE = Mappers.getMapper(UserMapper.class);
     User userDtoToUser(UserDto userDto);
+    UserDto userToUserDto(User user);
 }
