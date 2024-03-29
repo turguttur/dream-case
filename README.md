@@ -56,3 +56,25 @@ redhat.fabric8-analytics
 
 get maven from builder
 turned base image jre to default to use maven
+
+---------------
+
+Project Structure:
+
+controller
+ |_ User Controller
+ |_ 
+
+models
+ |_ UserModel
+
+repository
+ |_ UserRepository
+
+Dto
+ |_ CreateUserRequestDto
+
+Service
+ |_ UserService
+
+
