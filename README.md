@@ -83,3 +83,6 @@ Cannot find implementation for com.dreamgames.backendengineeringcasestudy.mapper
 
 Test? - keep that in mind for later.
 
+For the tournament:
+- cron job or scheduler for every midnight to create new tournament?
+- 

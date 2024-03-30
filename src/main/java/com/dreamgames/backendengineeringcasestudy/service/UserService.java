@@ -41,5 +41,28 @@ public class UserService {
         return createdUserDto;
     }
 
+    public UserDto updateUser(Long id, UserDto userDto) {
+        Optional<User> user = userRepository.findById(id);
+        if (user.isPresent()) {
+            user.get().setCoins(userDto.getCoins());
+            user.get().setLevel(userDto.getLevel());
+
+            User updatedUser = userRepository.save(user.get());
+            UserDto updatedUserDto = userMapper.userToUserDto(updatedUser);
+            updatedUserDto.setId(updatedUser.getId());
+            return updatedUserDto;
+        }
+        return null;
+    }
+
+    public boolean deleteUser(Long id) {
+        Optional<User> user = userRepository.findById(id);
+        if (user.isPresent()) {
+            userRepository.deleteById(id);
+            return true;
+        }
+        return false;
+    }
+
 
 }
