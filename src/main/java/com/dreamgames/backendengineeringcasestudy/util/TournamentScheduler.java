@@ -1,4 +1,4 @@
-package com.dreamgames.backendengineeringcasestudy.config;
+package com.dreamgames.backendengineeringcasestudy.util;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;

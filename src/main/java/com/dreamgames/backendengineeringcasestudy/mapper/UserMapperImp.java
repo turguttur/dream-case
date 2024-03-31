@@ -18,7 +18,7 @@ public class UserMapperImp implements UserMapper {
         user.setUsername(userDto.getUsername());
         user.setLevel(userDto.getLevel());
         user.setCoins(userDto.getCoins());
-        user.setCounty(userDto.getCountry());
+        user.setCountry(userDto.getCountry());
         return user;
     }
 
@@ -33,7 +33,7 @@ public class UserMapperImp implements UserMapper {
         userDto.setUsername(user.getUsername());
         userDto.setLevel(user.getLevel());
         userDto.setCoins(user.getCoins());
-        userDto.setCountry(user.getCounty());
+        userDto.setCountry(user.getCountry());
         return userDto;
     }
     

@@ -86,3 +86,24 @@ Test? - keep that in mind for later.
 For the tournament:
 - cron job or scheduler for every midnight to create new tournament?
 - 
+
+Session based user id distinction not provided, so you should send uid as query param (i know not safe but i have to be quick)
+
+Tournament Endpoints:
+ - GET /tournament/{id}/group get all groups 
+ - GET /tournament/{id}/group/{groupId} 
+
+
+hardest part is the matchmaking algorithm.
+
+round robin match making
+
+- each incoming request added to queue for its respective country also the timestamp is recorded.
+- process the requests only if there are enough distinct req per country (5)
+- checkRequestTimeouts mehod periodically checks for request timeouts and removes timed out requests from queue.
+- logic must ensure that only distinct request per country are processed, while others wait in the queue.
+
+flow: 
+- user must opt in to current tournament ( su an isterleri saglar gibi dusun asil amac matchmaking yapabilmek)
+- istekler queue'da bekletilecek.
+- 
