@@ -1,0 +1,15 @@
+version: '3.9'
+
+services:
+  app:
+    build: .
+    container_name: backend-engineering-case-study
+    restart: always
+    ports:
+      - '8080:8080'
+    volumes:
+      - .:/workspace:cached
+    command: /bin/sh -c "while sleep 1000; do :; done"  
+    environment:
+      - TEST=HELLOFROMTEST
+    
