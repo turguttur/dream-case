@@ -26,6 +26,9 @@ public class Tournament {
     @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL)
     private List<Group> groups;
 
+    @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL)
+    private List<Reward> rewards;
+
     @Column(name = "start_date")
     private LocalDateTime startDate;
 

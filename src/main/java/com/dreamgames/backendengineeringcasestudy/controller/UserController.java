@@ -69,4 +69,18 @@ public class UserController {
         }
         return ResponseEntity.badRequest().build();
     } 
+
+    @GetMapping("/reward")
+    public ResponseEntity<UserDto> claimReward(@RequestParam(value = "userId") Long userId) {
+        UserDto result = userService.claimReward(userId);
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/reward")
+    public ResponseEntity<Void> createReward(@RequestParam(value = "userId") Long userId) {
+        userService.createUserRewards(userId);;
+        return ResponseEntity.ok().build();
+    }
+    
+    
 }

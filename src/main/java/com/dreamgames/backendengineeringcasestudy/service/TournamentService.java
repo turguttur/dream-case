@@ -15,10 +15,12 @@ import com.dreamgames.backendengineeringcasestudy.dto.CountryLeaderboardEntryDto
 import com.dreamgames.backendengineeringcasestudy.dto.EnterTournamentReqDto;
 import com.dreamgames.backendengineeringcasestudy.dto.GroupLeaderboardEntryDto;
 import com.dreamgames.backendengineeringcasestudy.models.Group;
+import com.dreamgames.backendengineeringcasestudy.models.Reward;
 import com.dreamgames.backendengineeringcasestudy.models.Tournament;
 import com.dreamgames.backendengineeringcasestudy.models.User;
 import com.dreamgames.backendengineeringcasestudy.models.UserGroup;
 import com.dreamgames.backendengineeringcasestudy.repository.GroupRepository;
+import com.dreamgames.backendengineeringcasestudy.repository.RewardRepository;
 import com.dreamgames.backendengineeringcasestudy.repository.TournamentRepository;
 import com.dreamgames.backendengineeringcasestudy.repository.UserGroupRepository;
 import com.dreamgames.backendengineeringcasestudy.repository.UserRepository;
@@ -40,11 +42,18 @@ public class TournamentService {
     private UserGroupRepository userGroupRepository;
 
     @Autowired
+    private RewardRepository rewardRepository;
+
+    @Autowired
     private ConcurrentRequestHandler concurrentRequestHandler;
 
     public List<GroupLeaderboardEntryDto> enterTournament(Long userId) {
         User user = userRepository.findById(userId).orElse(null);
-        boolean optedIn = user != null && user.getLevel() >= 20 && user.getCoins() >= 1000;
+        Reward reward = rewardRepository.findByUserId(userId);
+        boolean isRewardTaken = true;
+        if (reward != null)
+            isRewardTaken = reward.getIsRewardTaken();
+        boolean optedIn = user != null && user.getLevel() >= 20 && user.getCoins() >= 1000 && isRewardTaken;
         if (optedIn) {
             EnterTournamentReqDto enterTournamentReqDto = new EnterTournamentReqDto();
             enterTournamentReqDto.setUserId(userId);
