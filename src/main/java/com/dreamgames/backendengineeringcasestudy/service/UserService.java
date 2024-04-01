@@ -1,22 +1,35 @@
 package com.dreamgames.backendengineeringcasestudy.service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.dreamgames.backendengineeringcasestudy.dto.UserDto;
 import com.dreamgames.backendengineeringcasestudy.mapper.UserMapper;
 import com.dreamgames.backendengineeringcasestudy.models.User;
+import com.dreamgames.backendengineeringcasestudy.models.UserGroup;
+import com.dreamgames.backendengineeringcasestudy.repository.GroupRepository;
+import com.dreamgames.backendengineeringcasestudy.repository.TournamentRepository;
+import com.dreamgames.backendengineeringcasestudy.repository.UserGroupRepository;
 import com.dreamgames.backendengineeringcasestudy.repository.UserRepository;
 
 @Service
 public class UserService {
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private TournamentRepository tournamentRepository;
+
+    @Autowired
+    private GroupRepository groupRepository;
+
+    @Autowired
+    private UserGroupRepository userGroupRepository;
 
     @Autowired
     private UserMapper userMapper;
@@ -64,5 +77,17 @@ public class UserService {
         return false;
     }
 
+    public Integer getUserRank(Long tournamentId, Long userId) {
+        List<UserGroup> userGroups = userGroupRepository.findByGroup_Tournament_Id(tournamentId);
+        userGroups.sort(Comparator.comparingInt(UserGroup::getScore).reversed());
+        Integer rank = 1;
+        for (UserGroup userGroup: userGroups) {
+            if (userGroup.getUser().getId() == userId) {
+                return rank;
+            }
+           rank++;
+        }
+        return -1;
+    }
 
 }

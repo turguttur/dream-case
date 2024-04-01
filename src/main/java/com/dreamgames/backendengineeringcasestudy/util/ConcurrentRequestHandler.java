@@ -14,17 +14,23 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+import org.hibernate.boot.beanvalidation.IntegrationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.dreamgames.backendengineeringcasestudy.dto.EnterTournamentReqDto;
-import com.dreamgames.backendengineeringcasestudy.models.TournamentGroup;
+import com.dreamgames.backendengineeringcasestudy.dto.GroupLeaderboardEntryDto;
+import com.dreamgames.backendengineeringcasestudy.models.Group;
 import com.dreamgames.backendengineeringcasestudy.models.Tournament;
 import com.dreamgames.backendengineeringcasestudy.models.User;
+import com.dreamgames.backendengineeringcasestudy.models.UserGroup;
 import com.dreamgames.backendengineeringcasestudy.repository.GroupRepository;
 import com.dreamgames.backendengineeringcasestudy.repository.TournamentRepository;
+import com.dreamgames.backendengineeringcasestudy.repository.UserGroupRepository;
 import com.dreamgames.backendengineeringcasestudy.repository.UserRepository;
 
 @Component
@@ -39,19 +45,22 @@ public class ConcurrentRequestHandler {
     private final ScheduledExecutorService scheuler = Executors.newScheduledThreadPool(1);
 
     @Autowired
-    TournamentRepository tournamentRepository;
+    private TournamentRepository tournamentRepository;
 
     @Autowired
-    GroupRepository groupRepository;
+    private GroupRepository groupRepository;
 
     @Autowired
-    UserRepository userRepository;
+    private UserRepository userRepository;
+
+    @Autowired
+    private UserGroupRepository userGroupRepository;
 
     public synchronized List<?> getResponses() {
         return responses;
     }
 
-    public List<Long> handleRequest(EnterTournamentReqDto enterTournamentReqDto) {
+    public List<GroupLeaderboardEntryDto> handleRequest(EnterTournamentReqDto enterTournamentReqDto) {
         CountDownLatch latch = new CountDownLatch(1);
         ConcurrentLinkedQueue<EnterTournamentReqDto> requestQueue = countryRequestQueueMap.computeIfAbsent(enterTournamentReqDto.getCountry(), k -> new ConcurrentLinkedQueue<>());
         requestQueue.add(enterTournamentReqDto);
@@ -60,24 +69,26 @@ public class ConcurrentRequestHandler {
             distinctCountries.add(enterTournamentReqDto.getCountry());
         }
 
+        List<GroupLeaderboardEntryDto> result = new ArrayList<>();
         if (distinctCountries.size() == 5) {
-            processRequests();
+            result = processRequests();
             prepareNextBatch();
         }
 
         try {
             if (!latch.await(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
                 System.out.println("Countdown latch timed out.");
+                throw new IntegrationException(null);
             } 
-            return responses;
+            return result;
         } catch (InterruptedException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
-            return new ArrayList<Long>();
+            Thread.currentThread().interrupt();
+            return null;
         }
     }
 
-    public void processRequests() {
+    public List<GroupLeaderboardEntryDto> processRequests() {
         // System.out.println(countryRequestQueueMap.size());
         responses.clear();
         for(ConcurrentLinkedQueue<EnterTournamentReqDto> queue: countryRequestQueueMap.values()) {
@@ -91,17 +102,36 @@ public class ConcurrentRequestHandler {
             }
         }
 
-        // List<User> users = userRepository.findAllById(responses);
-        // System.out.println(users.toString());
-        // Optional<Tournament> tournament = tournamentRepository.findById(new Long(1));
-        TournamentGroup group = new TournamentGroup();
-        Tournament tournament = tournamentRepository.findById((long) 1).orElse(null);
-        group.setName("ggggruop");
+        Tournament tournament = tournamentRepository.findFirstByOrderByStartDateDesc().orElse(null);
+        List<User> users = userRepository.findAllById(responses);
+
+        Group group = new Group();
+        group.setName("Group");
         group.setTournament(tournament);
-        // System.out.println(tournament.isPresent());
-        // System.out.println(tournament.get().getName());
-        //System.out.println(tournament.get().toString());
         groupRepository.save(group);
+        
+        Integer counter = 0;
+        for (User user: users) {
+            UserGroup userGroup = new UserGroup();
+            userGroup.setGroup(group);
+            userGroup.setUser(user);
+            userGroup.setScore(counter);
+            userGroupRepository.save(userGroup);
+            counter++;
+        }
+
+        List<UserGroup> sortedUserGroups = userGroupRepository.findByGroupIdOrderByScoreDesc(group.getId());
+        List<GroupLeaderboardEntryDto> groupLeaderboard = new ArrayList<>();
+        for (UserGroup userGroup: sortedUserGroups) {
+            GroupLeaderboardEntryDto entry = new GroupLeaderboardEntryDto();
+            entry.setUserId(userGroup.getUser().getId());
+            entry.setUsername(userGroup.getUser().getUsername());
+            entry.setCountry(userGroup.getUser().getCountry());
+            entry.setScore(userGroup.getScore());
+            groupLeaderboard.add(entry);
+        }
+        return groupLeaderboard;
+
     }
 
     private void prepareNextBatch() {

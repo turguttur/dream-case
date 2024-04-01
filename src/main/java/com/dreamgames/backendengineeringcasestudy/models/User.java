@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
 
@@ -25,9 +26,6 @@ public class User {
     private Integer coins;
     private String country;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "user_group", 
-        joinColumns =  @JoinColumn(name = "user_id"),
-        inverseJoinColumns = @JoinColumn(name = "tournament_group_id"))
-    private List<TournamentGroup> groups;
+    @OneToMany(mappedBy = "user")
+    private List<UserGroup> userGroups;
 }
